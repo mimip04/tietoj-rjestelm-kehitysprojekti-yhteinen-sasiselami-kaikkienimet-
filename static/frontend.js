@@ -1,6 +1,8 @@
 
-async function loadMps() {
+let allMps = [];
 
+// Haetaan kansanedustajat backendiltä
+async function loadMps() {
     const container = document.getElementById("mps-container");
 
     try {
@@ -10,77 +12,37 @@ async function loadMps() {
             throw new Error("Tietojen hakeminen epäonnistui");
         }
 
-        const mps = await response.json();
-
-        container.innerHTML = "";
-
-        mps.forEach(mp => {
-
-            const person = document.createElement("div");
-            person.className = "mp-card";
-
-            const name = document.createElement("h3");
-            name.textContent = mp.first + " " + mp.last;
-
-            const party = document.createElement("p");
-            party.textContent = "Puolue: " + mp.party;
-
-            const constituency = document.createElement("p");
-            constituency.textContent = "Vaalipiiri: " + mp.constituency;
-
-            person.appendChild(name);
-            person.appendChild(party);
-            person.appendChild(constituency);
-
-            container.appendChild(person);
-        });
-
-    } catch (error) {
-        container.textContent = "Tietojen lataaminen epäonnistui.";
-        console.error(error);
-    }
-}
-
-loadMps();
-
-let allMps = [];
-
-// Haetaan kansanedustajat backendiltä
-async function loadMps() {
-    try {
-        const response = await fetch("/api/mps");
-
-        if (!response.ok) {
-            throw new Error("Tietojen hakeminen epäonnistui");
-        }
-
         allMps = await response.json();
 
+        // Näytetään kaikki kansanedustajat
         showMps(allMps);
 
     } catch (error) {
         console.error("Virhe:", error);
-        document.getElementById("results").textContent =
-            "Kansanedustajien lataaminen epäonnistui.";
+        container.textContent =
+            "Tietojen lataaminen epäonnistui.";
     }
 }
 
-// Näytetään kansanedustajat
+// Näytetään kansanedustajat verkkosivulla
 function showMps(mps) {
-    const results = document.getElementById("results");
+    const container = document.getElementById("mps-container");
     const count = document.getElementById("resultCount");
 
-    results.innerHTML = "";
-    count.textContent = `Tuloksia: ${mps.length}`;
+    container.innerHTML = "";
+
+    if (count) {
+        count.textContent = `Tuloksia: ${mps.length}`;
+    }
 
     if (mps.length === 0) {
-        results.textContent = "Kansanedustajia ei löytynyt.";
+        container.textContent = "Kansanedustajia ei löytynyt.";
         return;
     }
 
     mps.forEach(mp => {
-        const card = document.createElement("div");
-        card.className = "mp-card";
+        const person = document.createElement("div");
+        person.className = "mp-card";
 
         const name = document.createElement("h3");
         name.textContent = `${mp.first} ${mp.last}`;
@@ -88,16 +50,28 @@ function showMps(mps) {
         const party = document.createElement("p");
         party.textContent = `Puolue: ${mp.party ?? "-"}`;
 
-        card.appendChild(name);
-        card.appendChild(party);
-        results.appendChild(card);
+        const constituency = document.createElement("p");
+        constituency.textContent =
+            `Vaalipiiri: ${mp.constituency ?? "-"}`;
+
+        person.appendChild(name);
+        person.appendChild(party);
+        person.appendChild(constituency);
+
+        container.appendChild(person);
     });
 }
 
 // Hakutoiminto
-document.getElementById("searchInput")
-    .addEventListener("input", function () {
+function setupSearch() {
+    const searchInput = document.getElementById("searchInput");
 
+    if (!searchInput) {
+        console.error("Hakukenttää ei löytynyt!");
+        return;
+    }
+
+    searchInput.addEventListener("input", function () {
         const searchText = this.value.toLowerCase().trim();
 
         const filteredMps = allMps.filter(mp => {
@@ -109,6 +83,10 @@ document.getElementById("searchInput")
 
         showMps(filteredMps);
     });
+}
 
-// Ladataan tiedot sivun avautuessa
-loadMps();
+// Käynnistetään sovellus
+document.addEventListener("DOMContentLoaded", function () {
+    setupSearch();
+    loadMps();
+});

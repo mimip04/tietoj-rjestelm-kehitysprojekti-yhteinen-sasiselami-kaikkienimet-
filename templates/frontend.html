@@ -4,7 +4,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Politiikkasovellus</title>
 
@@ -20,6 +21,16 @@
     </header>
 
     <main>
+        <h2>Hae kansanedustajaa</h2>
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Kirjoita etu- tai sukunimi..."
+        >
+
+        <p id="resultCount"></p>
+
         <h2>Kansanedustajat</h2>
 
         <div id="mps-container">
@@ -28,20 +39,6 @@
     </main>
 
     <script src="{{ url_for('static', filename='frontend.js') }}"></script>
-
-    <h1>Politiikkasovellus</h1>
-
-    <h2>Hae kansanedustajaa</h2>
-
-    <input
-        type="text"
-        id="searchInput"
-        placeholder="Kirjoita kansanedustajan nimi..."
-    >
-
-    <p id="resultCount"></p>
-
-    <div id="results"></div>
 
 </body>
 </html>
