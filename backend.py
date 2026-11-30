@@ -21,6 +21,11 @@ def get_mps():
         response.raise_for_status()
 
         data = response.json()
+        #Järjestetään sukunimen mukaan
+        data.sort(key=lambda mp: (
+            mp.get("last", "").casefold(),
+            mp.get("first", "").casefold()
+        ))
 
         return jsonify(data)
 
